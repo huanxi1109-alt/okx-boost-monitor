@@ -23,6 +23,18 @@ function getTtlMs(req: NextRequest) {
   return 30_000;
 }
 
+function getTtlSeconds(req: NextRequest) {
+  return Math.max(1, Math.floor(getTtlMs(req) / 1000));
+}
+
+function setCdnCacheHeaders(headers: Headers, req: NextRequest) {
+  const ttl = getTtlSeconds(req);
+  headers.set(
+    "cache-control",
+    `public, s-maxage=${ttl}, stale-while-revalidate=${ttl * 2}, stale-if-error=86400`
+  );
+}
+
 function cacheKey(req: NextRequest) {
   return `${req.nextUrl.pathname}${req.nextUrl.search}`;
 }
@@ -114,6 +126,7 @@ export default async function proxy(req: NextRequest) {
     headers.delete("content-length");
     headers.set("x-clone-proxy", "1");
     headers.set("x-clone-cache", "miss");
+    setCdnCacheHeaders(headers, req);
 
     cache.set(key, {
       status: upstreamRes.status,
@@ -137,6 +150,7 @@ export default async function proxy(req: NextRequest) {
     headers.set("x-clone-proxy", "1");
     headers.set("x-clone-cache", "miss");
     headers.delete("content-length");
+    setCdnCacheHeaders(headers, req);
 
     cache.set(key, {
       status: upstreamRes.status,
