@@ -46,6 +46,16 @@ function withReplacements(html: string) {
 
   let out = html;
 
+  out = out.replace(
+    /<script[^>]*id="LA_COLLECT"[^>]*>[\s\S]*?<\/script>\s*/g,
+    ""
+  );
+  out = out.replace(/<script>\s*LA\.init\([\s\S]*?\)\s*<\/script>\s*/g, "");
+  out = out.replace(
+    /<script[\s\S]*?cdn-cgi\/challenge-platform[\s\S]*?<\/script>\s*/g,
+    ""
+  );
+
   out = out.replaceAll("> OKX监控系统<", `> ${title}<`);
   out = out.replaceAll(">OKX监控系统<", `>${title}<`);
   out = out.replaceAll("</span> OKX监控系统", `</span> ${title}`);
